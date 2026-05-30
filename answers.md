@@ -159,3 +159,31 @@ Bản chất của Spread Operator (...): Chỉ thực hiện Shallow Copy (Sao 
 Tuy nhiên, đối với các thuộc tính phức tạp dạng lồng nhau (Nested Object) như thằng specs, toán tử ... chỉ sao chép cái địa chỉ vùng nhớ (tham chiếu - reference) của nó sang object mới mà thôi.
 
 Hệ quả: Lúc này, cả product.specs và copy.specs đều đang trỏ chung vào cùng một ngôi nhà dữ liệu trên bộ nhớ Heap. Do đó, khi bác sửa đổi dữ liệu qua object copy, object gốc product cũng sẽ bị sửa đổi theo y hệt.
+
+## PHẦN C — SUY LUẬN & DEBUG (20 điểm)
+
+## Câu C1 (10đ) — Refactor Code
+
+### Đoạn code sau khi Refactor (Sử dụng Method Chaining + Arrow Functions + Destructuring)
+
+```javascript
+const processOrders = orders => 
+    orders
+        .filter(({ status, total }) => status === "completed" && total > 100000)
+        .map(({ id, customer, total }) => ({
+            id,
+            customer,
+            total,
+            discount: total * 0.1,
+            finalTotal: total * 0.9
+        }))
+        .sort((a, b) => b.finalTotal - a.finalTotal);
+
+        Giải thích các cải tiến thông minh:
+- orders.filter() thay thế vòng lặp lồng if: Sử dụng destructuring lấy luôn status và total để lọc ra các đơn hàng đã hoàn thành ("completed") và có tổng tiền lớn hơn 100,000 ngay trong một dòng điều kiện.
+
+- orders.map() thay thế việc khởi tạo object thủ công: Trực tiếp chuyển đổi cấu trúc phần tử bằng cách bóc tách thuộc tính (id, customer, total), tính toán nhanh tỷ lệ chiết khấu và tổng thanh toán cuối cùng (total * 0.9), sau đó trả về một object mới tinh.
+
+- orders.sort() thay thế thuật toán Bubble Sort: Sử dụng hàm so sánh dạng toán tử trừ (b.finalTotal - a.finalTotal) giúp sắp xếp mảng theo thứ tự giảm dần cực kỳ nhanh gọn và tối ưu hiệu năng.
+
+- Viết siêu ngắn gọn: Nhờ cơ chế implicit return (tự động trả về giá trị mà không cần từ khóa return) của Arrow Function giúp code giảm từ hơn 30 dòng xuống còn vỏn vẹn 9 dòng, cực kỳ sạch đẹp và dễ bảo trì.
