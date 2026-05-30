@@ -187,3 +187,67 @@ const processOrders = orders =>
 - orders.sort() thay thế thuật toán Bubble Sort: Sử dụng hàm so sánh dạng toán tử trừ (b.finalTotal - a.finalTotal) giúp sắp xếp mảng theo thứ tự giảm dần cực kỳ nhanh gọn và tối ưu hiệu năng.
 
 - Viết siêu ngắn gọn: Nhờ cơ chế implicit return (tự động trả về giá trị mà không cần từ khóa return) của Arrow Function giúp code giảm từ hơn 30 dòng xuống còn vỏn vẹn 9 dòng, cực kỳ sạch đẹp và dễ bảo trì.
+
+## Câu C2 (10đ) — Thiết kế API (Thư viện miniArray)
+
+### 1. Triển khai mã nguồn tự viết các hàm map, filter, reduce
+
+```javascript
+const miniArray = {
+    /**
+     * Hàm map tự viết: Duyệt mảng và biến đổi từng phần tử qua hàm fn
+     */
+    map(arr, fn) {
+        const result = [];
+        for (let i = 0; i < arr.length; i++) {
+            // Đẩy phần tử đã qua xử lý bởi hàm callback fn vào mảng mới
+            result.push(fn(arr[i], i, arr));
+        }
+        return result;
+    },
+
+    /**
+     * Hàm filter tự viết: Giữ lại các phần tử thỏa mãn điều kiện của hàm fn
+     */
+    filter(arr, fn) {
+        const result = [];
+        for (let i = 0; i < arr.length; i++) {
+            // Nếu hàm callback fn trả về true (thỏa mãn điều kiện)
+            if (fn(arr[i], i, arr)) {
+                result.push(arr[i]);
+            }
+        }
+        return result;
+    },
+
+    /**
+     * Hàm reduce tự viết: Tích lũy các phần tử mảng thành một giá trị duy nhất
+     */
+    reduce(arr, fn, initialValue) {
+        let accumulator = initialValue;
+        let startIndex = 0;
+
+        // Xử lý Edge Case: Nếu không truyền giá trị khởi tạo (initialValue)
+        if (initialValue === undefined) {
+            if (arr.length === 0) {
+                throw new TypeError("Reduce of empty array with no initial value");
+            }
+            accumulator = arr[0]; // Lấy luôn phần tử đầu tiên làm biến tích lũy
+            startIndex = 1;       // Bắt đầu vòng lặp từ phần tử thứ hai
+        }
+
+        // Vòng lặp tích lũy giá trị
+        for (let i = startIndex; i < arr.length; i++) {
+            accumulator = fn(accumulator, arr[i], i, arr);
+        }
+        return accumulator;
+    }
+};
+
+// ==========================================
+// KIỂM TRA KẾT QUẢ (TEST CASES CHẠY THỬ)
+// ==========================================
+console.log("--- TEST THƯ VIỆN MINIARRAY ---");
+console.log(miniArray.map([1, 2, 3], x => x * 2));          // Kết quả: [2, 4, 6]
+console.log(miniArray.filter([1, 2, 3, 4], x => x > 2));    // Kết quả: [3, 4]
+console.log(miniArray.reduce([1, 2, 3, 4], (a, b) => a + b, 0)); // Kết quả: 10
